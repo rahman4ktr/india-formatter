@@ -42,7 +42,8 @@ export function toWordsINR(amount: number, options: WordOptions = {}): string {
   const absAmount = Math.abs(amount);
 
   const [rupeesStr, paiseStr] = absAmount.toFixed(2).split('.');
-  let rupees = parseInt(rupeesStr, 10);
+  const totalRupees = parseInt(rupeesStr, 10);
+  let rupees = totalRupees;
   const paise = parseInt(paiseStr, 10);
 
   const units: [number, string][] = [
@@ -65,14 +66,11 @@ export function toWordsINR(amount: number, options: WordOptions = {}): string {
     result += `${convertChunk(rupees)} `;
   }
 
-  result = result.trim() ? `${result.trim()} Rupees` : '';
+  result = result.trim() ? `${result.trim()} ${totalRupees === 1 ? 'Rupee' : 'Rupees'}` : '';
 
   if (paise > 0) {
-    if (result) {
-      result += ` and ${convertChunk(paise)} Paise`;
-    } else {
-      result = `${convertChunk(paise)} Paise`;
-    }
+    if (result) result += ' and ';
+    result += `${convertChunk(paise)} ${paise === 1 ? 'Paisa' : 'Paise'}`;
   }
 
   const prefix = isNegative ? 'Minus ' : '';
