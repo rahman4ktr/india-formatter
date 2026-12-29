@@ -48,10 +48,12 @@ export function formatINRCompact(amount: number, showSymbol = true): string {
   }
   if (abs >= 100000) {
     const val = (abs / 100000).toFixed(2).replace(/\.?0+$/, '');
+    if (val === '100') return `${sign}${symbol}1 Crore`;
     return `${sign}${symbol}${val} Lakh`;
   }
   if (abs >= 1000) {
     const val = (abs / 1000).toFixed(2).replace(/\.?0+$/, '');
+    if (val === '100') return `${sign}${symbol}1 Lakh`;
     return `${sign}${symbol}${val} K`;
   }
 

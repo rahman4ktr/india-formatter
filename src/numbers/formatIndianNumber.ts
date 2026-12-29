@@ -25,19 +25,8 @@ export function formatIndianNumber(
       ? options.decimals
       : undefined;
 
-  let integerPart: string;
-  let decimalPart: string | undefined;
-
-  if (decimals !== undefined) {
-    const parts = absAmount.toFixed(decimals).split('.');
-    integerPart = parts[0];
-    decimalPart = parts[1];
-  } else {
-    const str = absAmount.toString();
-    const parts = str.split('.');
-    integerPart = parts[0];
-    decimalPart = parts[1];
-  }
+  const str = decimals === undefined ? absAmount.toString() : absAmount.toFixed(decimals);
+  const [integerPart, decimalPart] = expandExponent(str, decimals).split('.');
 
   const lastThree = integerPart.substring(Math.max(0, integerPart.length - 3));
   const remaining = integerPart.substring(0, Math.max(0, integerPart.length - 3));
@@ -51,5 +40,18 @@ export function formatIndianNumber(
       : formatted;
 
   return `${isNegative ? '-' : ''}${result}`;
+}
+
+// Both toString and toFixed can produce scientific notation for large numbers.
+function expandExponent(value: string, decimals?: number): string {
+  if (!value.includes('e')) return value;
+
+  const [mantissa, exponent] = value.split('e');
+  const digits = mantissa.replace('.', '');
+  const point = 1 + Number(exponent);
+  if (point <= 0) return '0.' + '0'.repeat(-point) + digits;
+
+  // Positive exponents here are at least 21, beyond the significant digits.
+  return digits.padEnd(point, '0') + (decimals ? '.' + '0'.repeat(decimals) : '');
 }
 
